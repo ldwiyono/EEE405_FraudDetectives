@@ -1,0 +1,7 @@
+{
+  "kaggle_ref": "59126829",
+  "status": "COMPLETE",
+  "submission_sha256": "99b99705ee8e18c732317e44d924abb8edafa7c429f83914d21ef13f30998fed",
+  "public_roc_auc": 0.918181,
+  "private_roc_auc": 0.891106
+}
