@@ -1,0 +1,275 @@
+{
+  "split": {
+    "train": 413378,
+    "validation": 88581,
+    "held_out": 88581,
+    "time_cutoffs": [
+      10437998.1,
+      13151845.999999998
+    ]
+  },
+  "engineering_seconds": 5.239149900036864,
+  "numeric_feature_sets": {
+    "history": [
+      "TransactionAmt",
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8",
+      "D9",
+      "D10",
+      "D11",
+      "D12",
+      "D13",
+      "D14",
+      "D15",
+      "dist1",
+      "dist2",
+      "prior_count",
+      "seconds_since_prior",
+      "amount_vs_prior_mean"
+    ]
+  },
+  "benchmark": {
+    "model": "history",
+    "parameters": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": null,
+      "criterion": "gini",
+      "max_depth": 22,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": 0.75,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 4,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 80,
+      "n_jobs": 2,
+      "oob_score": false,
+      "random_state": 3,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "threshold": 0.17574134546009543,
+    "fit_seconds": 56.04292109992821,
+    "validation_inference_seconds": 0.7020674999803305,
+    "train": {
+      "roc_auc": 0.9812308658033044,
+      "average_precision": 0.8362085201011006,
+      "accuracy": 0.9836106420757756,
+      "precision": 0.7742915695003887,
+      "recall": 0.7536800110056404,
+      "f1": 0.7638467705392311,
+      "misclassifications": 6775,
+      "confusion_matrix": [
+        [
+          395646,
+          3194
+        ],
+        [
+          3581,
+          10957
+        ]
+      ]
+    },
+    "validation": {
+      "roc_auc": 0.9035441050803814,
+      "average_precision": 0.5256561525724147,
+      "accuracy": 0.9694629773879274,
+      "precision": 0.5650328058664609,
+      "recall": 0.4812623274161736,
+      "f1": 0.5197940706550683,
+      "misclassifications": 2705,
+      "confusion_matrix": [
+        [
+          84412,
+          1127
+        ],
+        [
+          1578,
+          1464
+        ]
+      ]
+    },
+    "estimator": "RandomForestClassifier",
+    "feature_set": "history",
+    "engineered_groups": [
+      "history"
+    ],
+    "training_rows": 413378,
+    "encoded_feature_count": 165,
+    "matrix_mib": 315.9455680847168
+  },
+  "experiments": [
+    {
+      "model": "history",
+      "parameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": 22,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": 0.75,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 4,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 680,
+        "n_jobs": 2,
+        "oob_score": false,
+        "random_state": 3,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "threshold": 0.17015673247637145,
+      "fit_seconds": 439.44318410009146,
+      "validation_inference_seconds": 4.48981120006647,
+      "train": {
+        "roc_auc": 0.9820446365239218,
+        "average_precision": 0.8392677971388642,
+        "accuracy": 0.9836445093836633,
+        "precision": 0.771600195571698,
+        "recall": 0.7598706837254092,
+        "f1": 0.7656905215733841,
+        "misclassifications": 6761,
+        "confusion_matrix": [
+          [
+            395570,
+            3270
+          ],
+          [
+            3491,
+            11047
+          ]
+        ]
+      },
+      "validation": {
+        "roc_auc": 0.9083723197831742,
+        "average_precision": 0.5325908974500301,
+        "accuracy": 0.9688872331538366,
+        "precision": 0.5538809344385832,
+        "recall": 0.4832347140039448,
+        "f1": 0.5161516853932584,
+        "misclassifications": 2756,
+        "confusion_matrix": [
+          [
+            84355,
+            1184
+          ],
+          [
+            1572,
+            1470
+          ]
+        ]
+      },
+      "estimator": "RandomForestClassifier",
+      "feature_set": "history",
+      "engineered_groups": [
+        "history"
+      ],
+      "training_rows": 413378,
+      "encoded_feature_count": 165,
+      "matrix_mib": 315.9455680847168,
+      "cumulative_fit_seconds": 439.44318410009146
+    }
+  ],
+  "selected": {
+    "model": "history",
+    "parameters": {
+      "bootstrap": true,
+      "ccp_alpha": 0.0,
+      "class_weight": null,
+      "criterion": "gini",
+      "max_depth": 22,
+      "max_features": "sqrt",
+      "max_leaf_nodes": null,
+      "max_samples": 0.75,
+      "min_impurity_decrease": 0.0,
+      "min_samples_leaf": 4,
+      "min_samples_split": 2,
+      "min_weight_fraction_leaf": 0.0,
+      "monotonic_cst": null,
+      "n_estimators": 680,
+      "n_jobs": 2,
+      "oob_score": false,
+      "random_state": 3,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "threshold": 0.17015673247637145,
+    "fit_seconds": 439.44318410009146,
+    "validation_inference_seconds": 4.48981120006647,
+    "train": {
+      "roc_auc": 0.9820446365239218,
+      "average_precision": 0.8392677971388642,
+      "accuracy": 0.9836445093836633,
+      "precision": 0.771600195571698,
+      "recall": 0.7598706837254092,
+      "f1": 0.7656905215733841,
+      "misclassifications": 6761,
+      "confusion_matrix": [
+        [
+          395570,
+          3270
+        ],
+        [
+          3491,
+          11047
+        ]
+      ]
+    },
+    "validation": {
+      "roc_auc": 0.9083723197831742,
+      "average_precision": 0.5325908974500301,
+      "accuracy": 0.9688872331538366,
+      "precision": 0.5538809344385832,
+      "recall": 0.4832347140039448,
+      "f1": 0.5161516853932584,
+      "misclassifications": 2756,
+      "confusion_matrix": [
+        [
+          84355,
+          1184
+        ],
+        [
+          1572,
+          1470
+        ]
+      ]
+    },
+    "estimator": "RandomForestClassifier",
+    "feature_set": "history",
+    "engineered_groups": [
+      "history"
+    ],
+    "training_rows": 413378,
+    "encoded_feature_count": 165,
+    "matrix_mib": 315.9455680847168,
+    "cumulative_fit_seconds": 439.44318410009146
+  },
+  "sweep_stop_reason": null
+}
