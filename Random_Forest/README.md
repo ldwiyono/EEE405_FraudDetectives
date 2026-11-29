@@ -2,6 +2,8 @@
 
 **Final Random Forest: 680 trees with earlier transaction history.** It scored **0.891106 private ROC-AUC** and **0.918181 public ROC-AUC** on Kaggle, submission **59126829**. The private score is the one to use for the final Kaggle comparison.
 
+[Download the scored Kaggle CSV](submission_random_forest_history_680.csv). It contains 506,691 transaction IDs and their fraud probabilities.
+
 ## Slide and report outline
 
 | Slide | Main point | Result or visual to use |
@@ -60,7 +62,7 @@ This writes a fresh prediction CSV and model report locally. The Kaggle CLI is o
 
 ## What to add to Git
 
-The team handoff includes these 11 files. From the repository root in PowerShell:
+The core handoff and the scored Kaggle CSV can be staged from the repository root in PowerShell:
 
 ```powershell
 $rfFiles = @(
@@ -72,8 +74,10 @@ $rfFiles = @(
   'Random_Forest/final_kaggle_scores.json'
 )
 git add -- $rfFiles
+git add -- Random_Forest/.gitattributes
+git add -f -- Random_Forest/submission_random_forest_history_680.csv
 git diff --cached --stat
 git diff --cached --name-only
 ```
 
-Keep raw Kaggle data, generated prediction CSVs, the personal `.code-workspace` file, timestamped duplicate outputs, the virtual environment, credentials, and personal Kaggle history out of the commit. After reviewing the staged files, commit on your project branch and share it through your team's GitHub workflow.
+Keep raw Kaggle data, other generated prediction CSVs, the personal `.code-workspace` file, timestamped duplicate outputs, the virtual environment, credentials, and personal Kaggle history out of the commit. After reviewing the staged files, commit on your project branch and share it through your team's GitHub workflow.
