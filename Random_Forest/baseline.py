@@ -23,12 +23,11 @@ from sklearn.metrics import (
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.tree import DecisionTreeClassifier
 
+from kaggle_submission import default_data_dir
+
 
 SEED = 3  # The decision-tree seed from Homework 6, Problem 3.
-DEFAULT_DATA = (
-    Path(__file__).resolve().parents[2]
-    / "Kaggle_Data" / "ieee-fraud-detection" / "train_transaction.csv"
-)
+DEFAULT_DATA = default_data_dir() / "train_transaction.csv"
 CORE_NUMERIC = ["TransactionAmt", *[f"C{i}" for i in range(1, 15)]]
 CORE_CATEGORICAL = [
     "ProductCD", "card1", "card2", "card3", "card4", "card5", "card6",
