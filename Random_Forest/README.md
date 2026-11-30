@@ -1,8 +1,15 @@
-# Fraud Detectives | Random Forest handoff
+# Fraud Detectives | Random Forest
 
 **Final Random Forest: 680 trees with earlier transaction history.** It scored **0.891106 private ROC-AUC** and **0.918181 public ROC-AUC** on Kaggle, submission **59126829**. The private score is the one to use for the final Kaggle comparison.
 
-[Download the scored Kaggle CSV](submission_random_forest_history_680.csv). It contains 506,691 transaction IDs and their fraud probabilities.
+## Start here
+
+| If you're working on… | Open this |
+|---|---|
+| Slides | [Six-slide outline](#slide-and-report-outline) and [scores to quote](#results-to-quote) |
+| Written report | [Experiment summary](Random_Forest_Summary.md) |
+| Final model code | [random_forest_final.py](random_forest_final.py) |
+| Kaggle predictions | [Scored 680-tree CSV](submission_random_forest_history_680.csv) |
 
 ## Slide and report outline
 
@@ -34,7 +41,7 @@ The final forest uses Gini impurity, maximum depth 22, a minimum of four samples
 
 Suggested report wording: “We selected settings using a chronological validation window. We then refit the 680-tree Random Forest on all 590,540 labeled transactions and scored the official Kaggle test. The resulting submission achieved 0.891106 private ROC-AUC.”
 
-## Code and artifacts
+## Supporting code and results
 
 | Files | Purpose |
 |---|---|
@@ -59,25 +66,3 @@ python -B Random_Forest/random_forest_final.py kaggle --data "PATH_TO/train_tran
 ```
 
 This writes a fresh prediction CSV and model report locally. The Kaggle CLI is only required for upload and live score lookup.
-
-## What to add to Git
-
-The core handoff and the scored Kaggle CSV can be staged from the repository root in PowerShell:
-
-```powershell
-$rfFiles = @(
-  'Random_Forest/README.md', 'Random_Forest/Random_Forest_Summary.md',
-  'Random_Forest/baseline.py', 'Random_Forest/fraud_features.py', 'Random_Forest/kaggle_submission.py',
-  'Random_Forest/random_forest_final.py',
-  'Random_Forest/refinement_results.json', 'Random_Forest/feature_engineering_results.json',
-  'Random_Forest/history_680_validation.json', 'Random_Forest/history_680_kaggle_refit.json',
-  'Random_Forest/final_kaggle_scores.json'
-)
-git add -- $rfFiles
-git add -- Random_Forest/.gitattributes
-git add -f -- Random_Forest/submission_random_forest_history_680.csv
-git diff --cached --stat
-git diff --cached --name-only
-```
-
-Keep raw Kaggle data, other generated prediction CSVs, the personal `.code-workspace` file, timestamped duplicate outputs, the virtual environment, credentials, and personal Kaggle history out of the commit. After reviewing the staged files, commit on your project branch and share it through your team's GitHub workflow.
