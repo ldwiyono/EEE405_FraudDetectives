@@ -59,10 +59,10 @@ Use an environment with NumPy, pandas, SciPy, scikit-learn, and Matplotlib. The 
 & "..\.venv\Scripts\python.exe" -B ".\Random_Forest\random_forest_final.py" --report
 ```
 
-If your interpreter is already selected or activated, replace the first part of the command with `python`. For reproduction, download the competition files through your own Kaggle account and pass your local `train_transaction.csv` path. Keep `test_transaction.csv` and `sample_submission.csv` alongside it.
+If your interpreter is already selected or activated, replace the first part of the command with `python`. To reproduce the Kaggle predictions, download the competition files through your own Kaggle account and extract `train_transaction.csv`, `test_transaction.csv`, and `sample_submission.csv` directly into a `data/` folder inside this repository. Git ignores the dataset files.
 
 ```powershell
-python -B Random_Forest/random_forest_final.py kaggle --data "PATH_TO/train_transaction.csv" --selection Random_Forest/history_680_validation.json --trees 680
+python -B Random_Forest/random_forest_final.py kaggle --selection Random_Forest/history_680_validation.json --trees 680
 ```
 
-This writes a fresh prediction CSV and model report locally. The Kaggle CLI is only required for upload and live score lookup.
+The script also recognizes the course layout with `Kaggle_Data/ieee-fraud-detection/` next to the repository. For other layouts, add `--data "PATH_TO/train_transaction.csv"`. This writes a fresh prediction CSV and model report locally. The Kaggle CLI is only required for upload and live score lookup.

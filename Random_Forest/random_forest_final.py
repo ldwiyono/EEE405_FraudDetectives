@@ -156,6 +156,16 @@ def main():
     if args.output.exists() or args.artifact.exists() or args.output.resolve() == args.artifact.resolve():
         parser.error("Choose two distinct, new output files.")
 
+    required_data = [args.data]
+    if args.mode == "kaggle":
+        required_data.extend(args.data.with_name(name) for name in ("test_transaction.csv", "sample_submission.csv"))
+    missing = [path.name for path in required_data if not path.is_file()]
+    if missing:
+        parser.error(
+            f"Missing Kaggle files in {args.data.parent}: {', '.join(missing)}. "
+            "Extract the CSVs into data/ at the repository root, or pass --data with the path to train_transaction.csv."
+        )
+
     selection = json.loads(args.selection.read_text(encoding="utf-8"))
     selected = selection["selected"]
     if args.trees is not None:

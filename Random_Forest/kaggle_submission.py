@@ -15,9 +15,14 @@ from uuid import uuid4
 
 PROJECT = Path(__file__).resolve().parent
 COMPETITION = "ieee-fraud-detection"
-SAMPLE = PROJECT.parents[1] / "Kaggle_Data" / COMPETITION / "sample_submission.csv"
 HISTORY = PROJECT / ".kaggle_history"
 COLUMNS = ["TransactionID", "isFraud"]
+
+
+def default_data_dir(project=PROJECT):
+    repo_data = project.parent / "data"
+    course_data = project.parents[1] / "Kaggle_Data" / COMPETITION
+    return repo_data if (repo_data / "train_transaction.csv").is_file() else course_data
 
 
 def file_sha256(path):
@@ -135,7 +140,7 @@ def main():
     for name in ("verify", "submit"):
         command = commands.add_parser(name)
         command.add_argument("--file", type=Path, default=PROJECT / "submission_random_forest.csv")
-        command.add_argument("--sample", type=Path, default=SAMPLE)
+        command.add_argument("--sample", type=Path, default=default_data_dir() / "sample_submission.csv")
         if name == "submit":
             command.add_argument("--model-report", type=Path, default=PROJECT / "final_kaggle_refit.json")
             command.add_argument("--approve", action="store_true")
