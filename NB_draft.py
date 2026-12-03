@@ -29,43 +29,19 @@ import random as rand
 # be done by Thursday, Nov 17 hopefully
 # lofty goals but I can do it through Christ who strengthens me
 
-# first phase: load data
-train_identity = pd.read_csv("train_identity.csv")
-train_transaction = pd.read_csv("train_transaction.csv")
-test_identity = pd.read_csv("test_identity.csv")
-test_transaction = pd.read_csv("test_transaction.csv")
-
-train = pd.merge(train_transaction, train_identity, on="TransactionID", how="left")
-test = pd.merge(test_transaction, test_identity, on="TransactionID", how="left")
-
-Prob = {}
-    # mean and std dictionaries
-u = {}
-s = {}
-
-# print(test.columns.tolist())
-# print(np.shape(train)[1])
-train = pd.concat([train, train["id_01"].notna().astype(int).rename("has_id")], axis=1)
-test = pd.concat([test, test["id-01"].notna().astype(int).rename("has_id")], axis=1)
-# print(test.columns.tolist())
-
-missing = train.isnull().sum()
-missing_percentage = missing / len(train)
-missing_matrix = pd.DataFrame({
-    "Missing Count": missing,
-    "Missing Percentage": missing_percentage
-})
-
-# fourth phase: use this for sparse matrix Naive Bayes
-# what does a sparse matrix involve? are there ready-made methods to reduce the data to sparse matrix form?
 
 DATA_FILE = Path(__file__).resolve().with_name("train_transaction.csv")
-SPLIT_SUBMISSION_FILENAME = "submission_logistic_regression_70pct_train.csv"
-REFIT_SUBMISSION_FILENAME = "submission_logistic_regression.csv"
+SPLIT_SUBMISSION_FILENAME = "submission_naive_bayes_70pct_train.csv"
+REFIT_SUBMISSION_FILENAME = "submission_naive_bayes_equal_weighting.csv"
 AMOUNT_AND_COUNTS = ["TransactionAmt"] + [f"C{i}" for i in range(1, 15)]
 CATEGORIES = [
     "ProductCD", "card4", "card6", "card1", "card2", "card3", "card5",
     "addr1", "addr2", "P_emaildomain", "R_emaildomain",
+]
+IDENTITY_CATEGORIES = [
+    "DeviceType", "DeviceInfo", "id_12", "id_15", "id_16", "id_23", "id_27",
+    "id_28", "id_29", "id_30", "id_31", "id_33", "id_34", "id_35", "id_36",
+    "id_37","id_38",
 ]
 TIME_AND_DISTANCE = [f"D{i}" for i in range(1, 16)] + ["dist1", "dist2"]
 # 60 V features used for development.
@@ -211,11 +187,12 @@ def build_categorical_features(frame, partitions, transaction_files):
     # Yield aligned sparse input matrices in chronological partition order.
     train_size = partitions[0].stop
     categories = frame[CATEGORIES].astype("string").fillna("Missing")
+    identity_categories = frame[IDENTITY_CATEGORIES].astype("string").fillna("Missing")
     original_categories = encode_categories(
         categories[CATEGORIES[:3]], partitions, min_frequency=None
     )
     added_categories = encode_categories(categories[CATEGORIES[3:]], partitions)
-
+    identity_features = encode_categories(identity_categories,partitions,min_frequency=50)
     time_bins = [bin_values(frame[name].to_numpy(), train_size) for name in TIME_AND_DISTANCE]
     time_features = one_hot_bins(time_bins, partitions)
     history = history_features(frame, categories, partitions)
@@ -231,7 +208,7 @@ def build_categorical_features(frame, partitions, transaction_files):
     product_features = product_count_features(frame, partitions)
 
     feature_blocks = (
-        original_categories, added_categories, time_features,
+        original_categories, identity_features, added_categories, time_features,
         history, engineered_features, product_features,
     )
     for index in range(len(partitions)):
@@ -266,6 +243,24 @@ def evaluate(labels, fraud_scores, threshold):
     }
     return metrics, matrix
 
+def combine_nb_predictions(binary_log, cont_log, binary_model,
+                            binary_weight=1.0,
+                            continuous_weight=0.25):
+
+    prior = binary_model.class_log_prior_
+
+    combined_log = (
+        prior
+        + binary_weight * (binary_log - prior)
+        + continuous_weight * (cont_log - prior)
+    )
+
+    combined_log -= logsumexp(
+        combined_log, axis=1, keepdims=True
+    )
+
+    return np.exp(combined_log[:, 1])
+
 
 def write_submission(transaction_ids, scores, filename):
     project_folder = DATA_FILE.parent
@@ -299,7 +294,11 @@ def main():
     if not DATA_FILE.is_file():
         raise FileNotFoundError(f"Place train_transaction.csv alongside this script: {DATA_FILE}")
     model_columns = ["TransactionDT", *AMOUNT_AND_COUNTS, *CATEGORIES, *TIME_AND_DISTANCE]
-    frame = pd.read_csv(DATA_FILE, usecols=[*model_columns, "isFraud"])
+    frame = pd.read_csv(DATA_FILE, usecols=[*model_columns, "isFraud", "TransactionID"])
+
+    train_identity = pd.read_csv(DATA_FILE.with_name("train_identity.csv"))
+
+    frame = frame.merge(train_identity, on="TransactionID", how="left", validate="one_to_one")
     times = frame["TransactionDT"]
     if times.isna().any() or not times.is_monotonic_increasing:
         raise ValueError("Expected complete transaction times sorted in CSV order.")
@@ -330,6 +329,8 @@ def main():
     if args.kaggle or args.kaggle_refit:
         kaggle_file = DATA_FILE.with_name("test_transaction.csv")
         kaggle_frame = pd.read_csv(kaggle_file, usecols=[*model_columns, "TransactionID"])
+        test_identity = pd.read_csv(kaggle_file.with_name("test_identity.csv"))
+        kaggle_frame = kaggle_frame.merge(test_identity, how="left", on="TransactionID", validate="one_to_one")
         kaggle_times = kaggle_frame["TransactionDT"]
         if (kaggle_times.isna().any() or not kaggle_times.is_monotonic_increasing
                 or kaggle_times.min() <= times.max()):
@@ -361,9 +362,12 @@ def main():
     if not args.kaggle_refit:
         cont_validation_log = continuous_model.predict_joint_log_proba(continuous_feature_matrices[1])
         discrete_validation_log = binary_model.predict_joint_log_proba(binary_feature_matrices[1])
-        combined_validation_log = cont_validation_log + discrete_validation_log - binary_model.class_log_prior_
-        combined_validation_log -= logsumexp(combined_validation_log, axis=1, keepdims=True)
-        combined_validation_scores = np.exp(combined_validation_log[:, 1])
+        combined_validation_scores = combine_nb_predictions(
+            discrete_validation_log,
+            cont_validation_log,
+            binary_model,
+            continuous_weight=0.0
+        )
 
         threshold = select_threshold(y_validation, combined_validation_scores)
         validation_metrics, _ = evaluate(y_validation, combined_validation_scores, threshold)
@@ -371,9 +375,12 @@ def main():
         # Apply the validation threshold as-is to the held-out test scores.
         cont_test_log = continuous_model.predict_joint_log_proba(continuous_feature_matrices[2])
         discrete_test_log = binary_model.predict_joint_log_proba(binary_feature_matrices[2])
-        combined_test_log = cont_test_log + discrete_test_log - binary_model.class_log_prior_
-        combined_test_log -= logsumexp(combined_test_log, axis=1, keepdims=True)
-        combined_test_scores = np.exp(combined_test_log[:, 1])
+        combined_test_scores = combine_nb_predictions(
+                    discrete_test_log,
+                    cont_test_log,
+                    binary_model,
+                    continuous_weight=0.5
+        )
 
         test_metrics, test_matrix = evaluate(y_test, combined_test_scores, threshold)
         print(f"Decision threshold selected on validation: {threshold:.6f}")
@@ -390,15 +397,16 @@ def main():
 
     if args.kaggle or args.kaggle_refit:
         kaggle_score_parts = []
-        offset = 0
-        for binary_matrix, cont_matrix in zip(binary_feature_matrices[3,:], continuous_feature_matrices[3,:]):
+        kaggle_start = 1 if args.kaggle_refit else 3
+        for binary_matrix, cont_matrix in zip(
+            binary_feature_matrices[kaggle_start:],
+            continuous_feature_matrices[kaggle_start:]
+        ):
             assert binary_matrix.shape[0] == cont_matrix.shape[0]
             n_samples = binary_matrix.shape[0]
             cont_log = continuous_model.predict_joint_log_proba(cont_matrix)
             binary_log = binary_model.predict_joint_log_proba(binary_matrix)
-            combined_log = cont_log + binary_log - binary_model.class_log_prior_
-            combined_log -= logsumexp(combined_log,axis=1,keepdims=True)
-            kaggle_score_parts.append(np.exp(combined_log[:,1]))
+            kaggle_score_parts.append(combine_nb_predictions(binary_log, cont_log, binary_model, continuous_weight=0.25))
         
         kaggle_scores = np.concatenate(kaggle_score_parts)
         filename = REFIT_SUBMISSION_FILENAME if args.kaggle_refit else SPLIT_SUBMISSION_FILENAME
