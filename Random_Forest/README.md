@@ -41,7 +41,7 @@ The final forest uses Gini impurity, maximum depth 22, a minimum of four samples
 
 Suggested report wording: “We selected settings using a chronological validation window. We then refit the 680-tree Random Forest on all 590,540 labeled transactions and scored the official Kaggle test. The resulting submission achieved 0.891106 private ROC-AUC.”
 
-## Supporting code and results
+## Supporting code and results (ALL FILES (.py) ARE NEEDED SO THE MODEL CAN RUN)
 
 | Files | Purpose |
 |---|---|
