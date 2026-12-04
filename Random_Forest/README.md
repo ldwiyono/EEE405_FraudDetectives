@@ -9,7 +9,7 @@
 | Slides | [Six-slide outline](#slide-and-report-outline) and [scores to quote](#results-to-quote) |
 | Written report | [Experiment summary](Random_Forest_Summary.md) |
 | Final model code | [random_forest_final.py](random_forest_final.py) |
-| Kaggle predictions | [Scored 680-tree CSV](submission_random_forest_history_680.csv) |
+| Kaggle predictions | [Scored 680-tree CSV](../Submissions/submission_random_forest_history_680.csv) |
 
 ## Slide and report outline
 
@@ -49,7 +49,7 @@ Suggested report wording: “We selected settings using a chronological validati
 | [fraud_features.py](fraud_features.py) | Earlier activity and identity feature calculations. |
 | [random_forest_final.py](random_forest_final.py), [kaggle_submission.py](kaggle_submission.py) | Display saved results, reproduce the refit, verify a CSV, and optionally submit it with approval. |
 | [Random_Forest_Summary.md](Random_Forest_Summary.md) | Detailed experiment history, settings, and timings. Historical commands document the original development runs. |
-| [history_680_validation.json](history_680_validation.json), [history_680_kaggle_refit.json](history_680_kaggle_refit.json), [final_kaggle_scores.json](final_kaggle_scores.json) | Final validation metrics, exact full-data configuration, and confirmed Kaggle scores. |
+| [history_680_validation.json](history_680_validation.json) | Final validation metrics. |
 
 ## Run from the repository root
 
